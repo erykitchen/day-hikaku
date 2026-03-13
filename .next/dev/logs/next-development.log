@@ -1,0 +1,7 @@
+[00:00:00.544] Server  LOG     ✓ Ready in 401ms
+[00:00:02.244] Browser INFO    %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[00:24:26.882] Server  LOG     ✓ Compiled in 15ms
+[00:26:16.599] Browser WARN    [2026-03-13T16:07:23.560Z]  @firebase/firestore: Firestore (12.10.0): BloomFilter error:  {"name":"BloomFilterError"}
+[01:09:54.258] Browser INFO    %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[01:15:54.862] Server  LOG     ✓ Compiled in 50ms
+[01:18:24.064] Server  LOG     ✓ Finished filesystem cache database compaction in 11.7s
