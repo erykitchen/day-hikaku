@@ -6,7 +6,7 @@ import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
 import { Clock, CheckCircle, User, Phone, Info, Mail, Camera as CameraIcon, MapPin, MessageSquare, Lock, FileText } from 'lucide-react';
 // ★ firebaseのパスを .（ドット1つ）に修正済み
-import { db } from './firebase';
+import { db } from '../firebase';
 import { collection, addDoc, serverTimestamp, getDocs, deleteDoc, doc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import emailjs from '@emailjs/browser';
