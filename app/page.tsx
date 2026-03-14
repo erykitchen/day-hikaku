@@ -123,7 +123,7 @@ export default function ReservationPage() {
         </div>
         <div className="relative z-10 max-w-5xl mx-auto py-16 px-6 text-center">
           <h1 className="text-4xl md:text-5xl font-extralight tracking-[0.3em] mb-4 text-stone-950">SHÉLTR</h1>
-          <p className="text-stone-600 text-base md:text-lg tracking-widest font-light">PHOTO STUDIO</p>
+          <p className="text-stone-600 text-base md:text-lg tracking-widest font-light">ご予約ページ</p>
           <div className="w-12 h-[1px] bg-stone-300 mx-auto mt-8"></div>
         </div>
       </header>
@@ -133,7 +133,7 @@ export default function ReservationPage() {
           <div className="lg:col-span-3 space-y-6">
             <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-neutral-100 text-center lg:text-left">
               <h2 className="text-lg font-medium mb-2 flex items-center gap-2 justify-center lg:justify-start text-stone-700">
-                <Info size={20} className="text-stone-400" />撮影日時を選択
+                <Info size={20} className="text-stone-400" />撮影希望日時を選択
               </h2>
               <p className="text-xs text-stone-400 mb-6">※◯がついている日付のみ空きがあります。</p>
               
