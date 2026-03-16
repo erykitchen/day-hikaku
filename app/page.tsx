@@ -4,8 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
-import { Clock, CheckCircle, User, Phone, Info, Mail, Camera as CameraIcon, MapPin, MessageSquare, Lock, FileText } from 'lucide-react';
-// ★ firebaseのパスを .（ドット1つ）に修正済み
+import { Clock, CheckCircle, User, Phone, Info, Mail, Camera as CameraIcon, MapPin, MessageSquare, Lock, FileText, Users, Baby, Scissors, Shirt, Globe } from 'lucide-react';
 import { db } from '../firebase';
 import { collection, addDoc, serverTimestamp, getDocs, deleteDoc, doc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
@@ -19,8 +18,11 @@ export default function ReservationPage() {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
 
+  // フォームデータの初期値（追加項目を反映）
   const [formData, setFormData] = useState({
-    name: "", tel: "", email: "", category: "", location: "", contactMethod: "", instaId: "", lineId: "", memo: ""
+    name: "", tel: "", email: "", category: "", location: "", contactMethod: "", 
+    instaId: "", lineId: "", peopleCount: "", mainSubject: "", childAge: "",
+    hairSet: "", dressing: "", snsOk: "", memo: ""
   });
 
   const fetchSlots = async () => {
@@ -47,14 +49,15 @@ export default function ReservationPage() {
     .sort();
 
   const handleReserve = async () => {
-    if (!formData.name || !formData.category || !formData.location || !formData.contactMethod) {
-      return alert("必須項目を入力してください");
+    // 必須項目のチェック（追加分も含む）
+    if (!formData.name || !formData.tel || !formData.email || !formData.category || !formData.location || !formData.contactMethod || !formData.peopleCount || !formData.mainSubject) {
+      return alert("必須項目（お名前、電話番号、メール、撮影メニュー、場所、連絡方法、撮影人数、主役）をすべて入力してください");
     }
+    
     setLoading(true);
     try {
       const dateStr = date.toLocaleDateString('ja-JP');
       
-      // 1. 予約保存
       await addDoc(collection(db, "reservations"), {
         ...formData,
         date: dateStr,
@@ -63,13 +66,11 @@ export default function ReservationPage() {
         createdAt: serverTimestamp(),
       });
 
-      // 2. 枠削除
       const targetSlot = availableSlots.find(s => s.date === dateStr && s.time === selectedTime);
       if (targetSlot && targetSlot.id) {
         await deleteDoc(doc(db, "available_slots", targetSlot.id));
       }
 
-      // 3. 通知メール送信（IDとパブリックキーをすべて埋め込み済み）
       const adminSnap = await getDocs(collection(db, "admin_settings"));
       const adminEmails = adminSnap.docs.map(d => d.data().email);
 
@@ -123,7 +124,10 @@ export default function ReservationPage() {
         </div>
         <div className="relative z-10 max-w-5xl mx-auto py-16 px-6 text-center">
           <h1 className="text-4xl md:text-5xl font-extralight tracking-[0.3em] mb-4 text-stone-950">SHÉLTR</h1>
-          <p className="text-stone-600 text-base md:text-lg tracking-widest font-light">ご予約ページ</p>
+          <div className="text-stone-600 text-base md:text-lg tracking-widest font-light">
+            ご予約ページ<br />
+            <span className="text-xs">(24時間受付中)</span>
+          </div>
           <div className="w-12 h-[1px] bg-stone-300 mx-auto mt-8"></div>
         </div>
       </header>
@@ -184,41 +188,91 @@ export default function ReservationPage() {
                 <div className="space-y-5 animate-in fade-in slide-in-from-right-4">
                   <h2 className="text-xl font-bold text-center mb-4 text-sm text-stone-800">予約者情報の入力</h2>
                   <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar text-sm text-left">
+                    {/* 基本情報 */}
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><User size={12}/> お名前</label>
+                      <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><User size={12}/> お名前 <span className="text-red-400">*</span></label>
                       <input type="text" className="form-input" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><Phone size={12}/> 電話番号</label>
+                        <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><Phone size={12}/> 電話番号 <span className="text-red-400">*</span></label>
                         <input type="tel" className="form-input" value={formData.tel} onChange={e => setFormData({...formData, tel: e.target.value})} />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><Mail size={12}/> メール</label>
+                        <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><Mail size={12}/> メール <span className="text-red-400">*</span></label>
                         <input type="email" className="form-input" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
                       </div>
                     </div>
+
+                    {/* 撮影詳細 */}
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><CameraIcon size={12}/> 内容</label>
+                      <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><CameraIcon size={12}/> 撮影メニュー <span className="text-red-400">*</span></label>
                       <select className="form-input" value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})}>
                         <option value="" disabled>選択してください</option>
-                        {['マタニティ','大人アニバーサリー','成人式','カジュアルウエディング','ニューボーン','お宮参り','七五三','お子様アニバーサリー'].map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                        {['アニバーサリー','マタニティ','ニューボーン','お宮参り','七五三','成人式','カジュアルウエディング'].map(cat => <option key={cat} value={cat}>{cat}</option>)}
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><MapPin size={12}/> 場所</label>
+                      <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><MapPin size={12}/> 場所 <span className="text-red-400">*</span></label>
                       <select className="form-input" value={formData.location} onChange={e => setFormData({...formData, location: e.target.value})}>
                         <option value="" disabled>選択してください</option>
-                        {['スタジオ', 'ロケーション', 'おまかせ'].map(loc => <option key={loc} value={loc}>{loc}</option>)}
+                        {['スタジオ（西明石）', 'ロケーション（市内）', 'ロケーション（市外）', '自宅'].map(loc => <option key={loc} value={loc}>{loc}</option>)}
                       </select>
                     </div>
+
+                    {/* 追加項目 */}
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><Users size={12}/> 撮影人数 <span className="text-red-400">*</span></label>
+                        <input type="text" className="form-input" placeholder="例：3名" value={formData.peopleCount} onChange={e => setFormData({...formData, peopleCount: e.target.value})} />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><Baby size={12}/> 主役 <span className="text-red-400">*</span></label>
+                        <input type="text" className="form-input" placeholder="例：3歳の女の子" value={formData.mainSubject} onChange={e => setFormData({...formData, mainSubject: e.target.value})} />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter">お子様の年齢</label>
+                      <input type="text" className="form-input" placeholder="お子様の撮影の場合のみ全員の年齢を記載" value={formData.childAge} onChange={e => setFormData({...formData, childAge: e.target.value})} />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><Scissors size={12}/> ヘアセットの有無</label>
+                        <select className="form-input" value={formData.hairSet} onChange={e => setFormData({...formData, hairSet: e.target.value})}>
+                          <option value="">選択してください</option>
+                          <option value="有">有</option>
+                          <option value="無">無</option>
+                        </select>
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><Shirt size={12}/> 着付けの有無</label>
+                        <select className="form-input" value={formData.dressing} onChange={e => setFormData({...formData, dressing: e.target.value})}>
+                          <option value="">選択してください</option>
+                          <option value="有">有</option>
+                          <option value="無">無</option>
+                        </select>
+                        <p className="text-[9px] text-stone-400">※着物はご準備お願いします</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><Globe size={12}/> SNS掲載</label>
+                      <select className="form-input" value={formData.snsOk} onChange={e => setFormData({...formData, snsOk: e.target.value})}>
+                        <option value="">選択してください</option>
+                        <option value="OK">OK</option>
+                        <option value="NG">NG</option>
+                      </select>
+                    </div>
+
                     <div className="space-y-1 pt-2 border-t border-stone-100">
-                      <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><MessageSquare size={12}/> 連絡方法</label>
+                      <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><MessageSquare size={12}/> 連絡方法 <span className="text-red-400">*</span></label>
                       <select className="form-input bg-stone-50" value={formData.contactMethod} onChange={e => setFormData({...formData, contactMethod: e.target.value})}>
                         <option value="" disabled>選択してください</option>
                         {['InstagramのDM', 'LINE', 'メール', '電話'].map(m => <option key={m} value={m}>{m}</option>)}
                       </select>
                     </div>
+
                     {(formData.contactMethod === "InstagramのDM" || formData.contactMethod === "LINE") && (
                       <div className="space-y-1 animate-in zoom-in-95">
                         <label className="text-[10px] font-bold text-stone-500 tracking-tighter uppercase">ID</label>
@@ -228,9 +282,10 @@ export default function ReservationPage() {
                         }} />
                       </div>
                     )}
+
                     <div className="space-y-1 pt-2">
-                      <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><FileText size={12}/> 備考・メッセージ</label>
-                      <textarea className="form-input h-24 resize-none" placeholder="ご要望などあれば入力してください" value={formData.memo} onChange={e => setFormData({...formData, memo: e.target.value})} />
+                      <label className="text-[10px] font-bold text-stone-500 flex items-center gap-1 uppercase tracking-tighter"><FileText size={12}/> その他</label>
+                      <textarea className="form-input h-24 resize-none" placeholder="ご要望やご不明点があればこちらにご記載ください" value={formData.memo} onChange={e => setFormData({...formData, memo: e.target.value})} />
                     </div>
                   </div>
                   <button onClick={handleReserve} disabled={loading} className="w-full py-4 bg-stone-900 text-white rounded-xl font-bold hover:bg-stone-700 transition-all shadow-lg active:scale-95 mt-4">
@@ -243,8 +298,11 @@ export default function ReservationPage() {
                 <div className="text-center py-20 space-y-6 animate-in fade-in duration-700">
                   <CheckCircle className="mx-auto text-green-500" size={64} />
                   <h2 className="text-2xl font-light text-stone-800">予約完了</h2>
-                  <p className="text-stone-500 text-sm">確認次第、折り返しご連絡いたします。</p>
-                  <button onClick={() => { setStep(1); setSelectedTime(""); setFormData({name:"", tel:"", email:"", category:"", location:"", contactMethod:"", instaId:"", lineId:"", memo:""}); fetchSlots(); }} className="text-stone-800 underline text-sm mt-4">戻る</button>
+                  <div className="space-y-2">
+                    <p className="text-stone-500 text-sm">ご予約ありがとうございます。</p>
+                    <p className="text-stone-800 font-medium text-sm">確認後、24時間以内にご連絡させていただきます！</p>
+                  </div>
+                  <button onClick={() => { setStep(1); setSelectedTime(""); setFormData({name:"", tel:"", email:"", category:"", location:"", contactMethod:"", instaId:"", lineId:"", memo:"", peopleCount: "", mainSubject: "", childAge: "", hairSet: "", dressing: "", snsOk: ""}); fetchSlots(); }} className="text-stone-800 underline text-sm mt-4">戻る</button>
                 </div>
               )}
             </div>
