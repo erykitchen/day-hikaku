@@ -1,3 +1,2 @@
-[00:00:02.556] Server  LOG     
-[00:00:02.556] Server  LOG       We detected TypeScript in your project and created a tsconfig.json file for you.
-[00:00:02.637] Server  LOG     ✓ Ready in 853ms
+[00:00:03.132] Server  LOG     ✓ Ready in 2.3s
+[00:00:09.902] Browser INFO    %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
